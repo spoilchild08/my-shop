@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Shop</title>
+<style>
+    body, html { margin:0; padding:0; height:100%; overflow:hidden; }
+    .video-background { position: fixed; top:0; left:0; width:100%; height:100%; object-fit:cover; z-index:-1; }
+    .content { position:relative; z-index:1; color:white; text-align:center; font-family:'Georgia', serif; padding:20px; }
+    .content h1 { font-size:3rem; letter-spacing:2px; text-transform:uppercase; }
+    .content p { font-size:1.2rem; }
+    .sidebar { position:fixed; top:calc(50% + 1cm); left:50%; transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; z-index:2; }
+    .sidebar a { color:white; text-decoration:none; margin:10px 0; padding:12px 25px; background-color:rgba(255,255,255,0.1); border-radius:5px; width:220px; text-align:center; transition:0.3s; font-family:'Arial', sans-serif; font-size:1rem; }
+    .sidebar a:hover { background-color: rgba(255,0,255,0.1); }
+    .popup { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background-color:black; padding:20px; border-radius:10px; z-index:3; color:white; text-align:center; font-family:'Arial', sans-serif; border:2px solid white; width:300px; }
+    .popup button { margin-top:10px; padding:10px 20px; border:none; border-radius:5px; background-color: rgba(255,0,255,0.8); color:white; cursor:pointer; }
+    .popup button:hover { background-color: rgba(255,0,255,1); }
+    .cart-icon { position: fixed; top:20px; right:20px; width:50px; height:50px; background-color: rgba(255,255,255,0.1); border:2px solid white; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:2; }
+    .cart-icon:hover { background-color: rgba(255,0,255,0.1); }
+    .remove-btn { color:red; cursor:pointer; font-weight:bold; margin-left:10px; }
+</style>
+</head>
+<body>
+
+<video class="video-background" autoplay muted loop>
+    <source src="https://freestockfootagearchive.com/wp-content/uploads/2020/03/Dreamy-purple-motion-background-infinite-loop.mp4?_=1" type="video/mp4">
+    Your browser does not support the video tag.
+</video>
+
+<div class="sidebar">
+    <a href="products.html">Products</a>
+    <a href="#contact" onclick="showContact()">Contact</a>
+    <a href="#onsale">On Sale</a>
+    <a href="#about" onclick="showAbout()">About Us</a>
+    <a href="#more" onclick="showPolicy()">More</a>
+    <a href="#promocode" onclick="showPopup('promoPopup')">Promo Code</a>
+</div>
+
+<div class="content">
+    <h1>Welcome to My Shop</h1>
+    <p>Explore our amazing products!</p>
+</div>
+
+<div class="cart-icon" onclick="showCart()">🛒</div>
+
+<!-- POPUPS -->
+<div class="popup" id="promoPopup">
+    <p>Enter your promo code:</p>
+    <input type="text" placeholder="Promo Code"><br>
+    <button onclick="hidePopup('promoPopup')">Submit</button>
+</div>
+
+<div class="popup" id="policyPopup">
+    <p>Company Policy:</p>
+    <p>Our company is committed to providing the best service to our customers. Please read our terms and conditions carefully.</p>
+    <button onclick="hidePopup('policyPopup')">Close</button>
+</div>
+
+<div class="popup" id="aboutPopup">
+    <p>About Us:</p>
+    <p>We are a trustworthy company dedicated to providing high-quality products. Here's how the order process works:</p>
+    <ul style="text-align:left; margin:10px 0;">
+        <li>Browse our products and add them to your cart.</li>
+        <li>Proceed to checkout and provide your shipping details.</li>
+        <li>Make a secure payment through our trusted payment gateway.</li>
+        <li>Receive a confirmation email with your order details.</li>
+        <li>Your order will be shipped promptly, and you can track it online.</li>
+    </ul>
+    <p>We value your trust and strive to ensure your satisfaction with every purchase.</p>
+    <button onclick="hidePopup('aboutPopup')">Close</button>
+</div>
+
+<div class="popup" id="contactPopup">
+    <p>Contact Us:</p>
+    <p>Email: <a href="mailto:jared.cocks22@gmail.com" style="color:white;text-decoration:underline;">jared.cocks22@gmail.com</a></p>
+    <button onclick="hidePopup('contactPopup')">Close</button>
+</div>
+
+<div class="popup" id="cartPopup">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <button onclick="hideCart()">Close</button>
+</div>
+
+<script>
+// General popups
+function showPopup(id){ document.getElementById(id).style.display='block'; }
+function hidePopup(id){ document.getElementById(id).style.display='none'; }
+
+// CART FUNCTIONS
+function addToCart(name, price){
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    cart.push({name, price});
+    localStorage.setItem('cart', JSON.stringify(cart));
+    alert(name + " added to cart!");
+}
+
+function showCart(){
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let list = '';
+    if(cart.length===0){
+        list='<p>Your cart is empty.</p>';
+    } else {
+        cart.forEach((item,i)=>{
+            list += `<p>${item.name} — $${item.price} <span class="remove-btn" onclick="removeItem(${i})">❌</span></p>`;
+        });
+    }
+    document.getElementById('cartItems').innerHTML = list;
+    document.getElementById('cartPopup').style.display = 'block';
+}
+
+function hideCart(){ document.getElementById('cartPopup').style.display='none'; }
+function removeItem(index){
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    cart.splice(index,1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    showCart();
+}
+
+// Other popups
+function showPolicy(){ showPopup('policyPopup'); }
+function showAbout(){ showPopup('aboutPopup'); }
+function showContact(){ showPopup('contactPopup'); }
+</script>
+
+</body>
+</html>

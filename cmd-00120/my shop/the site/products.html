@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products</title>
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            color: white;
+            text-align: center;
+            font-family: 'Georgia', serif;
+            padding-top: 40px;
+        }
+
+        .content h1 {
+            font-size: 3rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .product-grid {
+            margin-top: 50px;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            padding-bottom: 40px;
+        }
+
+        .product {
+            background-color: rgba(0, 0, 0, 0.6);
+            border: 2px solid white;
+            border-radius: 10px;
+            width: 200px;
+            padding: 15px;
+            text-align: center;
+            color: white;
+            font-family: Arial;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .product:hover {
+            background-color: rgba(255, 0, 255, 0.15);
+            transform: scale(1.05);
+        }
+
+        .product img {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .product button {
+            margin-top: 10px;
+            width: 100%;
+            padding: 10px;
+            background-color: rgba(255, 0, 255, 0.8);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .product button:hover {
+            background-color: rgba(255, 0, 255, 1);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 12px 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid white;
+            border-radius: 5px;
+            color: white;
+            font-family: Arial;
+            cursor: pointer;
+            text-decoration: none;
+            z-index: 9999;
+        }
+
+        .back-btn:hover {
+            background-color: rgba(255, 0, 255, 0.1);
+        }
+
+        /* Cart icon */
+        .cart-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .cart-icon:hover {
+            background-color: rgba(255, 0, 255, 0.1);
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: black;
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 3;
+            color: white;
+            text-align: center;
+            font-family: Arial;
+            border: 2px solid white;
+            width: 300px;
+        }
+
+        .popup button {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background-color: rgba(255, 0, 255, 0.8);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .popup button:hover {
+            background-color: rgba(255, 0, 255, 1);
+        }
+
+        .remove-btn {
+            color: red;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <video class="video-background" autoplay muted loop>
+        <source src="https://freestockfootagearchive.com/wp-content/uploads/2020/03/Dreamy-purple-motion-background-infinite-loop.mp4?_=1" type="video/mp4">
+    </video>
+
+    <!-- BACK BUTTON (always works now) -->
+    <a class="back-btn" href="index.html">← Back</a>
+
+    <!-- CART ICON -->
+    <div class="cart-icon" onclick="showCart()">
+        🛒
+    </div>
+
+    <!-- CART POPUP -->
+    <div class="popup" id="cartPopup">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <button id="checkoutBtn" onclick="checkout()" style="display:none;">Checkout</button>
+    <button onclick="hideCart()">Close</button>
+</div>
+
+
+    <div class="content">
+        <h1>Our Products</h1>
+
+        <div class="product-grid">
+
+            <div class="product" onclick="addToCart('Product 1', 19.99)">
+                <img src="https://via.placeholder.com/200x200">
+                <h3>Product 1</h3>
+                <p>$19.99</p>
+                <button>Add to Cart</button>
+            </div>
+
+            <div class="product" onclick="addToCart('Product 2', 29.99)">
+                <img src="https://via.placeholder.com/200x200">
+                <h3>Product 2</h3>
+                <p>$29.99</p>
+                <button>Add to Cart</button>
+            </div>
+
+            <div class="product" onclick="addToCart('Product 3', 14.99)">
+                <img src="https://via.placeholder.com/200x200">
+                <h3>Product 3</h3>
+                <p>$14.99</p>
+                <button>Add to Cart</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function addToCart(name, price) {
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+            cart.push({ name, price });
+            localStorage.setItem("cart", JSON.stringify(cart));
+            alert(name + " added to cart!");
+        }
+
+       function showCart() {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let list = '';
+    let checkoutBtn = document.getElementById('checkoutBtn');
+
+    if (cart.length === 0) {
+        list = '<p>Your cart is empty.</p>';
+        checkoutBtn.style.display = 'none'; // Hide checkout button if cart is empty
+    } else {
+        cart.forEach((item, i) => {
+            list += `<p>${item.name} — $${item.price} <span class="remove-btn" onclick="removeItem(${i})">❌</span></p>`;
+        });
+        checkoutBtn.style.display = 'inline-block'; // Show checkout button if there are items
+    }
+
+    document.getElementById('cartItems').innerHTML = list;
+    document.getElementById('cartPopup').style.display = 'block';
+}
+
+
+        function hideCart() {
+            document.getElementById("cartPopup").style.display = "none";
+        }
+
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+            cart.splice(index, 1);
+            localStorage.setItem("cart", JSON.stringify(cart));
+            showCart(); // refresh popup
+        }
+        function checkout() {
+    // Redirect to checkout page
+    window.location.href = "checkout.html";
+}
+
+    </script>
+
+</body>
+</html>
